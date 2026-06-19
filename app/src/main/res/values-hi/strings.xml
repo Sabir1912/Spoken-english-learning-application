@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">काफी (Kafi)</string>
+    <string name="welcome_message">काफी में आपका स्वागत है!</string>
+    <string name="start_learning">सीखना शुरू करें</string>
+    <string name="choose_language">अपनी मातृभाषा चुनें</string>
+    <string name="select_level">अपना स्तर चुनें</string>
+    
+    <!-- Levels -->
+    <string name="level_1_title">बुनियादी बातें</string>
+    <string name="level_1_desc">अभिवादन और बुनियादी परिचय सीखें।</string>
+    
+    <!-- Chat -->
+    <string name="tap_to_speak">बोलने के लिए टैप करें</string>
+    <string name="listening">सुन रहा हूँ...</string>
+    <string name="processing">सोच रहा हूँ...</string>
+</resources>

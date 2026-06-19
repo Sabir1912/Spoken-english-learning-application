@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">কাফি (Kafi)</string>
+    <string name="welcome_message">কাফিতে আপনাকে স্বাগতম!</string>
+    <string name="start_learning">শেখা শুরু করুন</string>
+    <string name="choose_language">আপনার মাতৃভাষা চয়ন করুন</string>
+    <string name="select_level">আপনার স্তর চয়ন করুন</string>
+    
+    <!-- Levels -->
+    <string name="level_1_title">প্রাথমিক ধাপ</string>
+    <string name="level_1_desc">শুভেচ্ছা বিনিময় এবং প্রাথমিক পরিচিতি শিখুন।</string>
+</resources>

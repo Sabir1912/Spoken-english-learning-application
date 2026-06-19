@@ -1,0 +1,29 @@
+# Android Studio / Gradle / IntelliJ
+.gradle
+/local.properties
+/.idea/workspace.xml
+/.idea/libraries
+/.idea/modules.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/caches/
+.idea/
+/build
+/app/build
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx
+
+# Built artifacts
+*.apk
+*.apks
+*.aar
+*.jar
+*.bundle
+
+# Key store / Signing files
+*.jks
+*.keystore
+
+# Specific APK directory in root
+/final apk.jks/

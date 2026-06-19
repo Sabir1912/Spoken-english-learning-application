@@ -1,0 +1,18 @@
+package com.kafi.app.api;
+
+import com.kafi.app.model.GeminiRequest;
+import com.kafi.app.model.GeminiResponse;
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.POST;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
+
+public interface GeminiApiService {
+    @POST("v1/models/{model}:generateContent")
+    Call<GeminiResponse> generateContent(
+        @Path("model") String model,
+        @Query("key") String apiKey,
+        @Body GeminiRequest request
+    );
+}

@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">കഫി (Kafi)</string>
+    <string name="welcome_message">കഫിയിലേക്ക് സ്വാഗതം!</string>
+    <string name="start_learning">പഠനം ആരംഭിക്കുക</string>
+    <string name="choose_language">നിങ്ങളുടെ മാതൃഭാഷ തിരഞ്ഞെടുക്കുക</string>
+    <string name="select_level">നിങ്ങളുടെ ലെവൽ തിരഞ്ഞെടുക്കുക</string>
+    
+    <!-- Levels -->
+    <string name="level_1_title">തുടക്കക്കാർക്കുള്ള അടിസ്ഥാന കാര്യങ്ങൾ</string>
+    <string name="level_1_desc">ആശംസകളും അടിസ്ഥാനപരമായ സ്വയം പരിചയപ്പെടുത്തലുകളും പഠിക്കുക.</string>
+    <string name="level_2_title">ദൈനംദിന സംഭാഷണങ്ങൾ</string>
+    <string name="level_2_desc">ഷോപ്പിംഗ്, യാത്ര, ഭക്ഷണം ഓർഡർ ചെയ്യൽ എന്നിവ പരിശീലിക്കുക.</string>
+    <string name="level_3_title">ഔദ്യോഗിക ആശയവിനിമയം</string>
+    <string name="level_3_desc">ജോലി അഭിമുഖങ്ങളിലും മീറ്റിംഗുകളിലും തിളങ്ങുക.</string>
+    
+    <!-- Chat -->
+    <string name="tap_to_speak">സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക</string>
+    <string name="listening">കേൾക്കുന്നു...</string>
+    <string name="processing">ആലോചിക്കുന്നു...</string>
+    <string name="error_apiKey">API കീ ഇല്ല. ദയവായി അത് നൽകുക.</string>
+</resources>

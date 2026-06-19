@@ -1,0 +1,462 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.wrap { padding: 1rem 0; }
+.top-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.week-btn { padding: 6px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 13px; cursor: pointer; transition: all 0.15s; }
+.week-btn.active { background: #534AB7; color: #EEEDFE; border-color: #534AB7; }
+.week-btn:hover:not(.active) { background: var(--color-background-secondary); }
+.week-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 6px; display: block; }
+.week-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.week-desc { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+.days-grid { display: flex; flex-direction: column; gap: 10px; }
+.day-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.day-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; }
+.day-header:hover { background: var(--color-background-secondary); }
+.day-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.day-num.weekday { background: #EEEDFE; color: #3C3489; }
+.day-num.weekend { background: #E1F5EE; color: #085041; }
+.day-meta { flex: 1; }
+.day-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.day-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.day-badge { font-size: 11px; padding: 3px 10px; border-radius: 99px; flex-shrink: 0; }
+.badge-lesson { background: #EEEDFE; color: #3C3489; }
+.badge-weekend { background: #E1F5EE; color: #085041; }
+.chevron { font-size: 16px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+.day-body { display: none; padding: 0 16px 16px; border-top: 0.5px solid var(--color-border-tertiary); }
+.day-body.open { display: block; }
+.section { margin-top: 12px; }
+.sec-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.sec-label i { font-size: 14px; }
+.sec-content { font-size: 13px; color: var(--color-text-primary); line-height: 1.7; }
+.lang-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.lang-pill { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+.lang-pill span { color: var(--color-text-primary); font-weight: 500; }
+.hw-list { list-style: none; padding: 0; }
+.hw-list li { font-size: 13px; color: var(--color-text-primary); padding: 4px 0; display: flex; gap: 8px; align-items: flex-start; }
+.hw-list li::before { content: "→"; color: #534AB7; flex-shrink: 0; margin-top: 1px; }
+.video-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #185FA5; text-decoration: none; padding: 4px 10px; border-radius: var(--border-radius-md); border: 0.5px solid #B5D4F4; background: #E6F1FB; margin: 3px 4px 3px 0; cursor: pointer; }
+.video-link:hover { background: #B5D4F4; }
+.progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 99px; margin-bottom: 1.5rem; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; background: #534AB7; transition: width 0.3s; }
+.filter-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+.filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.filter-btn.on { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.empty { font-size: 13px; color: var(--color-text-tertiary); text-align: center; padding: 2rem; }
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">30-Day Spoken English Beginner Plan for Anti Gravity App</h2>
+
+<div class="top-nav" id="weekNav"></div>
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+<div class="week-label" id="wkLabel"></div>
+<div class="week-title" id="wkTitle"></div>
+<div class="week-desc" id="wkDesc"></div>
+<div class="filter-row">
+  <button class="filter-btn on" onclick="toggleFilter(this,'all')">All days</button>
+  <button class="filter-btn" onclick="toggleFilter(this,'hw')">Has video</button>
+  <button class="filter-btn" onclick="toggleFilter(this,'weekend')">Weekends</button>
+</div>
+<div class="days-grid" id="daysGrid"></div>
+</div>
+
+<script>
+const WEEKS = [
+  { label:"Week 1", title:"Foundations — Sounds, Greetings & Alphabet", desc:"Learn the English alphabet, basic phonics, greetings, and self-introduction. Build confidence to say your first sentences." },
+  { label:"Week 2", title:"Everyday Vocabulary — People, Places & Time", desc:"Expand vocabulary around family, places, numbers, time, and daily routines. Start forming simple sentences." },
+  { label:"Week 3", title:"Speaking in Sentences — Actions & Conversations", desc:"Use verbs in present and past tense, ask and answer basic questions, and hold short conversations." },
+  { label:"Week 4", title:"Real-World English — Shopping, Travel & Confidence", desc:"Apply everything learned to real-world scenarios: shopping, directions, phone calls, and expressing opinions." },
+];
+
+const DAYS = [
+  // WEEK 1
+  {
+    day:1, week:1, title:"English Alphabet & Vowels",
+    sub:"A–Z pronunciation + 5 vowel sounds",
+    lesson:"Teach all 26 letters with correct mouth positions. Focus on vowels (A, E, I, O, U) — short and long sounds. Compare with Tamil/Hindi vowel sounds where possible.",
+    langs:{ Tamil:"ஆங்கிலத்தில் 'A' என்பது 'ஆ' போல் உச்சரிக்கப்படுகிறது", Hindi:"अंग्रेज़ी में 'A' को 'ए' की तरह बोला जाता है", Telugu:"ఆంగ్లంలో 'A' అంటే 'ఆ' లా పలకండి" },
+    hw:["Write the alphabet 3 times, saying each letter aloud","Identify 5 objects at home starting with A, B, C","Record yourself saying A-E-I-O-U slowly and clearly"],
+    video:"Rachel's English: English Alphabet Pronunciation",
+    videoUrl:"https://www.youtube.com/results?search_query=english+alphabet+pronunciation+for+beginners+India",
+    weekend:false
+  },
+  {
+    day:2, week:1, title:"Basic Greetings & Farewells",
+    sub:"Hello, Good morning, Thank you...",
+    lesson:"Teach: Hello, Hi, Good morning/afternoon/evening/night, How are you?, I am fine, Thank you, You're welcome, Goodbye, See you. Explain when to use formal vs. informal.",
+    langs:{ Tamil:"'Good morning' என்பது 'காலை வணக்கம்' என்று அர்த்தம்", Hindi:"'Good morning' का मतलब है 'सुप्रभात'", Telugu:"'Good morning' అంటే 'శుభోదయం'" },
+    hw:["Practice all 10 greetings with correct pronunciation 5 times each","Write a greeting for morning, afternoon, and night","Say these greetings to a family member today"],
+    video:"English Greetings for Beginners",
+    videoUrl:"https://www.youtube.com/results?search_query=english+greetings+for+beginners+Tamil+Hindi",
+    weekend:false
+  },
+  {
+    day:3, week:1, title:"Introducing Yourself",
+    sub:"My name is... I am from... I work as...",
+    lesson:"Teach self-introduction structure: My name is ___, I am ___ years old, I am from ___, I speak ___, I am a ___. Practice full sentences, not just words.",
+    langs:{ Tamil:"'My name is Ravi' — என் பெயர் ரவி", Hindi:"'My name is Ravi' — मेरा नाम रवि है", Telugu:"'My name is Ravi' — నా పేరు రవి" },
+    hw:["Write your full self-introduction (5–6 sentences)","Say it aloud 3 times without reading","Introduce yourself to a mirror as if meeting someone new"],
+    video:"How to Introduce Yourself in English",
+    videoUrl:"https://www.youtube.com/results?search_query=introduce+yourself+in+english+beginner+Indian",
+    weekend:false
+  },
+  {
+    day:4, week:1, title:"Phonics — Consonant Sounds",
+    sub:"B, C, D, F, G, H, J, K... sounds",
+    lesson:"Focus on tricky consonants for Indian learners: V vs W (vine/wine), B vs P, TH sound (this, that, think), R rolling vs English R. Minimal pair practice.",
+    langs:{ Tamil:"'V' vs 'W' — வார்த்தை vs Word. 'W' உதடுகளை வட்டமாக வையுங்கள்", Hindi:"'V' और 'W' अलग हैं — 'water' में 'W' होठों को गोल करके बोलें", Telugu:"'V' మరియు 'W' తేడా — 'water' లో 'W' పెదవులు గుండ్రంగా పెట్టి పలకండి" },
+    hw:["Practice V/W pairs: vine/wine, van/wan, veil/wail","Practice TH words: this, that, the, think, three","Tongue twister: 'Whether the weather is cold...' — slow then fast"],
+    video:"Indian English Pronunciation Mistakes",
+    videoUrl:"https://www.youtube.com/results?search_query=common+pronunciation+mistakes+Indian+English+beginners",
+    weekend:false
+  },
+  {
+    day:5, week:1, title:"Numbers, Days & Months",
+    sub:"1–100, Days of week, Months",
+    lesson:"Numbers 1–20 by heart, then tens up to 100. 7 days of the week with pronunciation. 12 months with correct stress (JAN-u-ary, Feb-RU-ary). Use them in sentences: 'Today is Monday. It is January.'",
+    langs:{ Tamil:"'Monday' — திங்கட்கிழமை, 'January' — ஜனவரி", Hindi:"'Monday' — सोमवार, 'January' — जनवरी", Telugu:"'Monday' — సోమవారం, 'January' — జనవరి" },
+    hw:["Count 1–100 aloud without stopping","Say today's date: 'Today is ___, ___ ___.'","Write the days of the week 3 times from memory"],
+    video:"Numbers Days Months in English",
+    videoUrl:"https://www.youtube.com/results?search_query=numbers+days+months+english+for+beginners+India",
+    weekend:false
+  },
+  {
+    day:6, week:1, title:"Weekend Review + Speaking Practice",
+    sub:"Revise Week 1 + Watch English content",
+    lesson:"Weekend: Review all 5 days. Practice self-introduction + greetings. Watch the recommended series. Focus on listening to how native or fluent speakers connect words.",
+    langs:{ Tamil:"இந்த வாரம் கற்றதை மீண்டும் பயிற்சி செய்யுங்கள்", Hindi:"इस हफ्ते सीखा हुआ दोहराएं", Telugu:"ఈ వారం నేర్చుకున్నది మళ్ళీ పరిశీలించండి" },
+    hw:["Record a 1-minute self-introduction. Play it back and correct yourself","Write 10 sentences using numbers + days: 'I have 2 sisters. Today is Saturday.'","Watch Episode 1 of the weekend series (see video)"],
+    video:"📺 SERIES: Speak English with Misterduncan (YouTube) — Episodes 1 & 2",
+    videoUrl:"https://www.youtube.com/results?search_query=Mister+Duncan+speak+english+episode+1",
+    weekend:true
+  },
+  {
+    day:7, week:1, title:"Colors, Shapes & Basic Adjectives",
+    sub:"Describing things around you",
+    lesson:"Colors (red, blue, green...), shapes (round, square, triangle), and 15 basic adjectives: big/small, hot/cold, fast/slow, old/new, good/bad, happy/sad, tall/short, clean/dirty.",
+    langs:{ Tamil:"'The sky is blue' — வானம் நீலமாக உள்ளது", Hindi:"'The sky is blue' — आसमान नीला है", Telugu:"'The sky is blue' — ఆకాశం నీలంగా ఉంది" },
+    hw:["Describe 5 objects in your house using color + adjective","Make sentences: 'My bag is ___. The sun is ___.","Learn opposites: big↔small, hot↔cold, fast↔slow (all 8 pairs)"],
+    video:"English Adjectives for Beginners",
+    videoUrl:"https://www.youtube.com/results?search_query=basic+english+adjectives+for+beginners",
+    weekend:true
+  },
+
+  // WEEK 2
+  {
+    day:8, week:2, title:"Family & Relationships",
+    sub:"Mother, father, siblings, relatives...",
+    lesson:"Family vocabulary: mother, father, sister, brother, grandmother, grandfather, uncle, aunt, cousin, husband, wife, son, daughter, friend, neighbour. Sentences: 'My mother is a teacher. I have two brothers.'",
+    langs:{ Tamil:"'My mother' — என் அம்மா, 'brother' — அண்ணன்/தம்பி", Hindi:"'My mother' — मेरी माँ, 'brother' — भाई", Telugu:"'My mother' — నా అమ్మ, 'brother' — అన్న/తమ్ముడు" },
+    hw:["Draw a simple family tree and label each person in English","Write 8 sentences about your family","Say aloud: 'This is my ___, her/his name is ___.'" ],
+    video:"Family Members in English",
+    videoUrl:"https://www.youtube.com/results?search_query=family+members+english+vocabulary+beginner",
+    weekend:false
+  },
+  {
+    day:9, week:2, title:"Body Parts & Health",
+    sub:"Head, shoulders, doctor visits...",
+    lesson:"Body parts: head, eyes, ears, nose, mouth, neck, shoulder, arm, hand, chest, stomach, leg, knee, foot. Health phrases: 'I have a headache. I feel sick. I need a doctor.'",
+    langs:{ Tamil:"'headache' — தலைவலி, 'I am sick' — நான் உடம்பு சரியில்லை", Hindi:"'headache' — सिरदर्द, 'I am sick' — मैं बीमार हूँ", Telugu:"'headache' — తలనొప్పి, 'I am sick' — నాకు ఒంట్లో బాలేదు" },
+    hw:["Point to and say 15 body parts quickly","Practice: 'My ___ hurts. I have a ___.","Write a short dialogue: Patient visits a doctor (4–5 lines)"],
+    video:"Body Parts English Vocabulary",
+    videoUrl:"https://www.youtube.com/results?search_query=body+parts+english+vocabulary+beginners+India",
+    weekend:false
+  },
+  {
+    day:10, week:2, title:"Food, Drinks & Ordering",
+    sub:"At a restaurant, tea stall, canteen",
+    lesson:"Food vocabulary: rice, bread, vegetables, fruit, water, tea, coffee, milk, juice, sweet, spicy, tasty. Ordering: 'Can I have...? I would like... How much is...? One more please.'",
+    langs:{ Tamil:"'Can I have tea?' — எனக்கு தேநீர் கொடுங்கள்", Hindi:"'Can I have tea?' — मुझे चाय दे सकते हैं?", Telugu:"'Can I have tea?' — నాకు టీ ఇవ్వగలరా?" },
+    hw:["List 10 foods you eat daily — write English names","Practice ordering dialogue 3 times with a partner or aloud","Write: 'My favourite food is ___. It is ___ and ___.'" ],
+    video:"English at a Restaurant — Ordering Food",
+    videoUrl:"https://www.youtube.com/results?search_query=ordering+food+english+conversation+beginner",
+    weekend:false
+  },
+  {
+    day:11, week:2, title:"Telling the Time",
+    sub:"What time is it? Daily schedule",
+    lesson:"Analogue and digital time: 'It is 3 o'clock. It is half past two. It is quarter to five.' AM/PM. Daily schedule sentences: 'I wake up at 6 AM. I eat lunch at 1 PM.'",
+    langs:{ Tamil:"'It is 3 o'clock' — மணி மூன்று ஆகிறது", Hindi:"'It is 3 o'clock' — अभी 3 बजे हैं", Telugu:"'It is 3 o'clock' — ఇప్పుడు 3 గంటలు అవుతున్నాయి" },
+    hw:["Tell the time for every hour from 6 AM to 10 PM","Write your daily schedule in English (8 activities)","Practice: Ask and answer 'What time is it?' 10 times"],
+    video:"Telling Time in English",
+    videoUrl:"https://www.youtube.com/results?search_query=telling+time+in+english+for+beginners",
+    weekend:false
+  },
+  {
+    day:12, week:2, title:"Directions & Places",
+    sub:"Turn left, go straight, near the...",
+    lesson:"Location words: left, right, straight, near, far, next to, behind, in front of, across, between. Places: school, hospital, market, bus stand, temple, office, post office. 'Where is...? It is near...'",
+    langs:{ Tamil:"'Turn left' — இடது பக்கம் திரும்புங்கள், 'straight' — நேராக போங்கள்", Hindi:"'Turn left' — बाईं ओर मुड़ें, 'straight' — सीधे जाएं", Telugu:"'Turn left' — ఎడమవైపు తిరగండి, 'straight' — నేరుగా వెళ్ళండి" },
+    hw:["Give directions from your home to the nearest market (write it out)","Practice: 'Excuse me, where is...?' dialogue","Draw a simple map and label 6 places in English"],
+    video:"Giving Directions in English",
+    videoUrl:"https://www.youtube.com/results?search_query=giving+directions+in+english+beginner+conversation",
+    weekend:false
+  },
+  {
+    day:13, week:2, title:"Weekend: Vocabulary Consolidation",
+    sub:"Revise Week 2 + Watch English content",
+    lesson:"Weekend: Review family, food, time, and directions vocabulary. Play word games, do flashcard review, watch the recommended series episode. Try to use 5 new words in real conversation today.",
+    langs:{ Tamil:"இந்த வாரம் கற்ற அனைத்து வார்த்தைகளையும் திரும்ப பார்க்கவும்", Hindi:"इस हफ्ते सीखे सभी शब्दों को दोहराएं", Telugu:"ఈ వారం నేర్చుకున్న అన్ని పదాలను మళ్ళీ చదవండి" },
+    hw:["Make a vocabulary list: 50 words you learned this week","Write a short paragraph: 'A day in my life' (use time + food + places)","Watch recommended series and note 5 new words"],
+    video:"📺 SERIES: BBC Learning English — The Flatmates (Episodes 1–4, YouTube)",
+    videoUrl:"https://www.youtube.com/results?search_query=BBC+learning+english+flatmates+episode+1",
+    weekend:true
+  },
+  {
+    day:14, week:2, title:"Clothes, Shopping & Money",
+    sub:"At a clothing shop, prices, bargaining",
+    lesson:"Clothes: shirt, pants, sari, saree, dress, shoes, sandals. Shopping: 'How much does this cost? It is too expensive. Can you reduce the price? I will take this one. Do you have a smaller size?'",
+    langs:{ Tamil:"'How much?' — இது எவ்வளவு? 'Too expensive' — மிகவும் விலை அதிகம்", Hindi:"'How much?' — कितने का है? 'Too expensive' — बहुत महंगा है", Telugu:"'How much?' — ఇది ఎంత? 'Too expensive' — చాలా ఖరీదు" },
+    hw:["Role-play a shopping scene — buyer and seller","Write 5 price sentences: 'This shirt costs ___.'","Practice: 'Do you have this in ___color/size?'"],
+    video:"English for Shopping — Dialogues",
+    videoUrl:"https://www.youtube.com/results?search_query=english+shopping+conversation+dialogue+beginner",
+    weekend:true
+  },
+
+  // WEEK 3
+  {
+    day:15, week:3, title:"Action Verbs & Present Tense",
+    sub:"I eat, I run, She talks...",
+    lesson:"30 common verbs: eat, drink, sleep, walk, run, work, cook, clean, read, write, watch, listen, talk, play, study, go, come, sit, stand, open, close, buy, sell, teach, learn, help, call, think, like, want. Subject-verb agreement: I eat / She eats.",
+    langs:{ Tamil:"'She eats rice' — அவள் சாப்பிடுகிறாள். 'I eat rice' — நான் சாப்பிடுகிறேன்", Hindi:"'She eats' — वह खाती है. 'I eat' — मैं खाता/खाती हूँ", Telugu:"'She eats' — ఆమె తింటుంది. 'I eat' — నేను తింటాను" },
+    hw:["Make 10 sentences using different subjects + verbs","Fill the blank: 'My mother ___ (cook) every day.'","Describe what you did this morning using 5 verbs"],
+    video:"English Present Tense for Beginners",
+    videoUrl:"https://www.youtube.com/results?search_query=present+tense+english+grammar+beginners+India",
+    weekend:false
+  },
+  {
+    day:16, week:3, title:"Questions — Who, What, Where, When, Why",
+    sub:"Forming and answering questions",
+    lesson:"Teach Wh-questions with examples: Who is she? What is this? Where do you live? When do you wake up? Why are you late? How are you? How many? How much? Practice asking and answering.",
+    langs:{ Tamil:"'Where do you live?' — நீங்கள் எங்கே வசிக்கிறீர்கள்?", Hindi:"'Where do you live?' — आप कहाँ रहते हैं?", Telugu:"'Where do you live?' — మీరు ఎక్కడ నివసిస్తారు?" },
+    hw:["Write 7 questions (one per Wh-word) about your daily life","Answer each question in a full sentence","Practice with a partner: take turns asking and answering"],
+    video:"Question Words in English — Who What Where",
+    videoUrl:"https://www.youtube.com/results?search_query=wh+questions+english+for+beginners+Indian",
+    weekend:false
+  },
+  {
+    day:17, week:3, title:"Past Tense — Talking About Yesterday",
+    sub:"I went, I ate, She called...",
+    lesson:"Regular past tense: walk→walked, play→played, cook→cooked. Irregular verbs (top 20): go→went, eat→ate, come→came, see→saw, buy→bought, say→said, give→gave, take→took. 'Yesterday I...' sentences.",
+    langs:{ Tamil:"'I went to market' — நான் கடைக்கு சென்றேன்", Hindi:"'I went to market' — मैं बाज़ार गया/गई", Telugu:"'I went to market' — నేను మార్కెట్కి వెళ్ళాను" },
+    hw:["Write 10 sentences: 'Yesterday I ___(verb)...'","List 20 irregular verbs with their past forms","Tell someone about your day yesterday — in English, all sentences"],
+    video:"Past Tense English — Regular and Irregular Verbs",
+    videoUrl:"https://www.youtube.com/results?search_query=past+tense+english+grammar+beginner+India",
+    weekend:false
+  },
+  {
+    day:18, week:3, title:"Telephone Conversations",
+    sub:"Calling, answering, leaving a message",
+    lesson:"Phone phrases: 'Hello, this is ___. Can I speak to ___? He/she is not available. Can I leave a message? Please call me back. Wrong number. Hold on please.' Formal vs casual calling.",
+    langs:{ Tamil:"'Can I speak to Ravi?' — ரவியிடம் பேசலாமா?", Hindi:"'Can I speak to Ravi?' — क्या मैं रवि से बात कर सकता हूँ?", Telugu:"'Can I speak to Ravi?' — రవితో మాట్లాడవచ్చా?" },
+    hw:["Write a full phone conversation (8–10 lines)","Practice saying phone numbers in English clearly","Role-play: one person calls, other answers — swap roles"],
+    video:"Phone Conversation in English",
+    videoUrl:"https://www.youtube.com/results?search_query=english+phone+conversation+dialogue+beginner",
+    weekend:false
+  },
+  {
+    day:19, week:3, title:"Expressing Likes, Dislikes & Opinions",
+    sub:"I love, I hate, I think, In my opinion...",
+    lesson:"I like / I don't like / I love / I hate / I enjoy / I prefer. Opinion phrases: I think, In my opinion, I feel that, I believe, To me, As far as I know. Agreeing: Yes, exactly! That's right! Disagreeing: I am not sure about that. I think differently.",
+    langs:{ Tamil:"'I think cricket is exciting' — நான் கிரிக்கெட் சுவாரஸ்யமானது என்று நினைக்கிறேன்", Hindi:"'I think cricket is exciting' — मुझे लगता है क्रिकेट रोमांचक है", Telugu:"'I think cricket is exciting' — క్రికెట్ ఆసక్తికరంగా ఉంటుందని నాకు అనిపిస్తుంది" },
+    hw:["Write your opinions on 5 topics: food, sports, movies, school, weather","Agree or disagree with 5 statements, give one reason","Practice: 'What do you like most about ___?'"],
+    video:"Expressing Opinions in English",
+    videoUrl:"https://www.youtube.com/results?search_query=expressing+opinions+likes+dislikes+english+beginner",
+    weekend:false
+  },
+  {
+    day:20, week:3, title:"Weekend: Conversation Marathon",
+    sub:"Full conversation practice + Series",
+    lesson:"Weekend: No new theory. Focus entirely on speaking. Review conversations from Days 15–19. Practice phone calls, ordering food, giving directions all in one flow. Watch series and try to repeat phrases.",
+    langs:{ Tamil:"பேசும் திறனை மட்டுமே கவனியுங்கள் இன்று", Hindi:"आज सिर्फ बोलने की प्रैक्टिस करें", Telugu:"ఈ రోజు మాట్లాడడం మాత్రమే ప్రాక్టీస్ చేయండి" },
+    hw:["5-minute talk: describe your perfect day in English","Watch series: note 10 useful phrases, copy them and use in sentences","Roleplay: full restaurant scene + shopping scene back to back"],
+    video:"📺 SERIES: Speak English with Misterduncan Episodes 3 & 4 + Mind Your Language S1E1 (YouTube)",
+    videoUrl:"https://www.youtube.com/results?search_query=Mind+Your+Language+season+1+episode+1",
+    weekend:true
+  },
+  {
+    day:21, week:3, title:"Future Tense — Plans & Predictions",
+    sub:"I will, I am going to...",
+    lesson:"Will (decisions, promises, predictions): 'I will help you. It will rain tomorrow.' Going to (plans): 'I am going to visit my uncle. She is going to start a new job.' Shall for suggestions: 'Shall we go?'",
+    langs:{ Tamil:"'I will call you' — நான் உங்களுக்கு அழைப்பு செய்வேன்", Hindi:"'I will call you' — मैं आपको call करूँगा/करूँगी", Telugu:"'I will call you' — నేను మీకు call చేస్తాను" },
+    hw:["Write your plans for next week (7 sentences using 'going to')","Make 5 predictions about the weather, cricket, etc.","Conversation practice: 'What will you do tomorrow?'"],
+    video:"Future Tense Will and Going To",
+    videoUrl:"https://www.youtube.com/results?search_query=will+going+to+future+tense+english+beginners",
+    weekend:true
+  },
+
+  // WEEK 4
+  {
+    day:22, week:4, title:"At the Office / Workplace",
+    sub:"Job titles, meetings, email phrases",
+    lesson:"Job vocabulary: manager, clerk, engineer, doctor, teacher, driver, shop owner, farmer. Office phrases: 'Can I speak to your manager? I have an appointment. I am here for the interview. Please fill this form. Sign here.'",
+    langs:{ Tamil:"'I have an appointment' — என்னிடம் appointment உள்ளது", Hindi:"'I have an appointment' — मेरी appointment है", Telugu:"'I have an appointment' — నాకు appointment ఉంది" },
+    hw:["Write a short job introduction: 'I am a ___, I work at ___, I ___.'","Practice: 'Can I speak to your manager?' dialogue","List 10 jobs you know in English + one sentence about each"],
+    video:"English for the Workplace — Office Conversations",
+    videoUrl:"https://www.youtube.com/results?search_query=english+workplace+office+conversation+beginner+India",
+    weekend:false
+  },
+  {
+    day:23, week:4, title:"Travel & Transport",
+    sub:"Bus, train, auto, flights, booking",
+    lesson:"Transport: bus, train, auto-rickshaw, taxi, metro, flight, bicycle. Travel phrases: 'Where does this bus go? Two tickets to Chennai please. Is this seat taken? How long does it take? The train is late.'",
+    langs:{ Tamil:"'Where does this bus go?' — இந்த பஸ் எங்கே போகிறது?", Hindi:"'Where does this bus go?' — यह बस कहाँ जाती है?", Telugu:"'Where does this bus go?' — ఈ బస్సు ఎక్కడికి వెళుతుంది?" },
+    hw:["Write a travel conversation: buying a train ticket","Learn 5 transport-related questions by heart","Describe your daily commute in English (4–5 sentences)"],
+    video:"English for Travel and Transport",
+    videoUrl:"https://www.youtube.com/results?search_query=english+travel+transport+conversation+beginner",
+    weekend:false
+  },
+  {
+    day:24, week:4, title:"Describing People & Emotions",
+    sub:"Tall, kind, angry... feelings and character",
+    lesson:"Physical descriptions: tall/short, thin/fat, curly/straight hair, fair/dark complexion. Character: kind, honest, lazy, hardworking, funny, serious, quiet, talkative. Emotions: happy, sad, angry, nervous, excited, bored, tired, surprised.",
+    langs:{ Tamil:"'She is kind' — அவள் கருணையுள்ளவள், 'I am nervous' — நான் பயமாக இருக்கிறேன்", Hindi:"'She is kind' — वह दयालु है, 'I am nervous' — मैं घबरा रहा/रही हूँ", Telugu:"'She is kind' — ఆమె దయగలది, 'I am nervous' — నాకు భయంగా ఉంది" },
+    hw:["Describe 3 people from your life in English (6 sentences each)","Write about a time you felt very happy or nervous","Feelings vocabulary test: 15 emotions → write a sentence for each"],
+    video:"Describing People in English",
+    videoUrl:"https://www.youtube.com/results?search_query=describing+people+feelings+english+vocabulary+beginner",
+    weekend:false
+  },
+  {
+    day:25, week:4, title:"Polite Requests & Apologies",
+    sub:"Could you, Would you mind, I'm sorry...",
+    lesson:"Polite requests: 'Could you please...? Would you mind...? May I...? Is it okay if...?' Apologies: 'I am sorry. I apologize. It was my mistake. Please forgive me. It won't happen again.' Accepting apologies: 'That's okay. No problem. Don't worry.'",
+    langs:{ Tamil:"'Could you help me?' — நீங்கள் என்னிடம் உதவி செய்ய முடியுமா?", Hindi:"'Could you help me?' — क्या आप मेरी मदद कर सकते हैं?", Telugu:"'Could you help me?' — మీరు నాకు సహాయం చేయగలరా?" },
+    hw:["Write 5 polite requests for different situations","Practice saying sorry + accepting sorry — full dialogues","Compare: direct vs polite forms of same request"],
+    video:"Polite English — Requests and Apologies",
+    videoUrl:"https://www.youtube.com/results?search_query=polite+english+requests+apologies+beginner",
+    weekend:false
+  },
+  {
+    day:26, week:4, title:"Medical & Emergency English",
+    sub:"Doctor visit, emergency phrases",
+    lesson:"At the doctor: 'I have been feeling sick since yesterday. I have a fever/cold/cough/pain. Where does it hurt? Take this medicine twice a day.' Emergency: 'Call an ambulance! Please help! There has been an accident. Where is the nearest hospital?'",
+    langs:{ Tamil:"'I have a fever' — என்னிக்கு காய்ச்சல் இருக்கிறது", Hindi:"'I have a fever' — मुझे बुखार है", Telugu:"'I have a fever' — నాకు జ్వరం వస్తుంది" },
+    hw:["Write a doctor's appointment conversation (10 lines)","Learn 5 emergency sentences by heart","Write a short medical history: 'I am allergic to..., I take... for...'"],
+    video:"English at the Doctor — Medical Conversations",
+    videoUrl:"https://www.youtube.com/results?search_query=english+doctor+medical+conversation+dialogue+beginner",
+    weekend:false
+  },
+  {
+    day:27, week:4, title:"Weekend: Fluency Push",
+    sub:"Long conversations + Weekend Series finale",
+    lesson:"Weekend: Push for fluency. No hesitation practice — speak without stopping. Topic talk: describe your town, your job, your family, your favourite movie. Watch the series finale. Aim for connected speech.",
+    langs:{ Tamil:"தொடர்ச்சியாக பேசும் திறன் பயிற்சி செய்யுங்கள்", Hindi:"बिना रुके लंबे समय तक बोलने की प्रैक्टिस करें", Telugu:"ఆగకుండా దీర్ఘంగా మాట్లాడడం ప్రాక్టీస్ చేయండి" },
+    hw:["3-minute talk on: 'My town / My neighbourhood' — no notes","Watch series: try to shadow (repeat after) the dialogue","Write 15 sentences about your future plans and dreams"],
+    video:"📺 SERIES: English Adda by LearnEx — Episodes 1–5 (YouTube)",
+    videoUrl:"https://www.youtube.com/results?search_query=English+Adda+LearnEx+spoken+english+India",
+    weekend:true
+  },
+  {
+    day:28, week:4, title:"Storytelling — Talking About Events",
+    sub:"Connecting sentences, telling a story",
+    lesson:"Connectors: first, then, after that, next, finally, however, but, because, so, although. Tell a story: 'Yesterday, I went to the market. First I bought vegetables, then I met my friend...' Practice sequencing.",
+    langs:{ Tamil:"'First I went..., then I...' — முதலில் நான் சென்றேன்..., பிறகு...", Hindi:"'First I went..., then I...' — पहले मैं गया/गई..., फिर मैं...", Telugu:"'First I went..., then I...' — మొదట నేను వెళ్ళాను..., తర్వాత..." },
+    hw:["Tell a story about your most memorable day (1 paragraph, 8+ sentences)","Use at least 5 connectors in your story","Read your story aloud 3 times, improving fluency each time"],
+    video:"Storytelling in English — Connectors",
+    videoUrl:"https://www.youtube.com/results?search_query=storytelling+connectors+english+fluency+beginner",
+    weekend:true
+  },
+  {
+    day:29, week:4, title:"Job Interviews & Formal English",
+    sub:"Tell me about yourself, strengths, goals",
+    lesson:"Interview phrases: 'Tell me about yourself. My strength is... I am a hard worker. I have experience in... My goal is to... I can work in a team. I am always punctual.' Formal vs informal register. Professional vocabulary.",
+    langs:{ Tamil:"'My strength is dedication' — என் பலம் கடின உழைப்பு", Hindi:"'My strength is dedication' — मेरी खासियत मेहनत है", Telugu:"'My strength is dedication' — నా శక్తి కష్టపడటం" },
+    hw:["Prepare and practice your full 2-minute interview answer","Write 5 strengths + 2 weaknesses with examples","Practice formal greetings: meeting a boss vs meeting a friend"],
+    video:"Job Interview in English — Tips for Indian Beginners",
+    videoUrl:"https://www.youtube.com/results?search_query=english+job+interview+tips+Indian+beginner",
+    weekend:false
+  },
+  {
+    day:30, week:4, title:"🎓 Graduation Day — Full Review & Test",
+    sub:"Celebrate! You've come from beginner to moderate",
+    lesson:"Final day! Review all 4 weeks. Do the in-app assessment. Record a 3-minute video of yourself: introduce yourself, describe your family, tell a story about yesterday, give your opinion on one topic, and describe your future plans. You have completed the journey!",
+    langs:{ Tamil:"🎉 வாழ்த்துக்கள்! நீங்கள் 30 நாட்களை முடித்துவிட்டீர்கள்!", Hindi:"🎉 बधाई हो! आपने 30 दिन पूरे कर लिए!", Telugu:"🎉 అభినందనలు! మీరు 30 రోజులు పూర్తి చేశారు!" },
+    hw:["Record your 3-minute graduation speech — save it!","Compare with Day 1 recording — notice the improvement","Write a letter to yourself: 'What I learned in 30 days...'"],
+    video:"📺 Celebrate: Watch 1 full episode of any English talk show / TED-Ed",
+    videoUrl:"https://www.youtube.com/results?search_query=TED+Ed+short+talk+english+learner+friendly",
+    weekend:false
+  }
+];
+
+let currentWeek = 1;
+let activeFilter = 'all';
+
+function buildWeekNav(){
+  const nav = document.getElementById('weekNav');
+  WEEKS.forEach((w,i)=>{
+    const b = document.createElement('button');
+    b.className='week-btn'+(i===0?' active':'');
+    b.textContent=w.label;
+    b.onclick=()=>selectWeek(i+1);
+    nav.appendChild(b);
+  });
+}
+
+function selectWeek(n){
+  currentWeek=n;
+  document.querySelectorAll('.week-btn').forEach((b,i)=>b.classList.toggle('active',i===n-1));
+  document.getElementById('wkLabel').textContent='Week '+n+' of 4';
+  document.getElementById('wkTitle').textContent=WEEKS[n-1].title;
+  document.getElementById('wkDesc').textContent=WEEKS[n-1].desc;
+  document.getElementById('prog').style.width=(n/4*100)+'%';
+  renderDays();
+}
+
+function toggleFilter(btn,f){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderDays();
+}
+
+function renderDays(){
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML='';
+  let days = DAYS.filter(d=>d.week===currentWeek);
+  if(activeFilter==='weekend') days=days.filter(d=>d.weekend);
+  if(activeFilter==='hw') days=days.filter(d=>d.video);
+  if(!days.length){ grid.innerHTML='<div class="empty">No days match this filter.</div>'; return; }
+  days.forEach(d=>{
+    const card = document.createElement('div');
+    card.className='day-card';
+    const langs = Object.entries(d.langs||{}).map(([l,v])=>`<span class="lang-pill"><span>${l}:</span> ${v}</span>`).join('');
+    const hw = (d.hw||[]).map(h=>`<li>${h}</li>`).join('');
+    card.innerHTML=`
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num ${d.weekend?'weekend':'weekday'}">D${d.day}</div>
+      <div class="day-meta">
+        <div class="day-title">${d.title}</div>
+        <div class="day-sub">${d.sub}</div>
+      </div>
+      <span class="day-badge ${d.weekend?'badge-weekend':'badge-lesson'}">${d.weekend?'Weekend':'Lesson'}</span>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="day-body">
+      <div class="section">
+        <div class="sec-label"><i class="ti ti-book" aria-hidden="true"></i>What to teach</div>
+        <div class="sec-content">${d.lesson}</div>
+      </div>
+      ${langs?`<div class="section"><div class="sec-label"><i class="ti ti-language" aria-hidden="true"></i>Native language notes</div><div class="lang-row">${langs}</div></div>`:''}
+      <div class="section">
+        <div class="sec-label"><i class="ti ti-pencil" aria-hidden="true"></i>Homework</div>
+        <ul class="hw-list">${hw}</ul>
+      </div>
+      ${d.video?`<div class="section"><div class="sec-label"><i class="ti ti-brand-youtube" aria-hidden="true"></i>Recommended video / series</div><a class="video-link" href="${d.videoUrl}" target="_blank"><i class="ti ti-external-link" aria-hidden="true"></i>${d.video}</a></div>`:''}
+    </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function toggleDay(header){
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.day-body.open').forEach(b=>{b.classList.remove('open'); b.previousElementSibling.querySelector('.chevron').style.transform='rotate(0deg)';});
+  if(!isOpen){ body.classList.add('open'); icon.style.transform='rotate(180deg)'; }
+}
+
+buildWeekNav();
+selectWeek(1);
+</script>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Kafi</string>
+    <string name="welcome_message">Welcome to Kafi!</string>
+    <string name="start_learning">Start Learning</string>
+    <string name="choose_language">Choose Your Native Language</string>
+    <string name="select_level">Select Your Level</string>
+    
+    <!-- Levels -->
+    <string name="level_1_title">Beginner Basics</string>
+    <string name="level_1_desc">Learn greetings and basic introductions.</string>
+    <string name="level_2_title">Everyday Conversing</string>
+    <string name="level_2_desc">Practice shopping, travel, and food ordering.</string>
+    <string name="level_3_title">Professional Communication</string>
+    <string name="level_3_desc">Excel in job interviews and meetings.</string>
+    
+    <!-- Chat -->
+    <string name="tap_to_speak">Tap to Speak</string>
+    <string name="listening">Listening...</string>
+    <string name="processing">Thinking...</string>
+    <string name="error_apiKey">Missing API Key. Please provide it.</string>
+</resources>

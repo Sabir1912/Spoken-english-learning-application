@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">காஃபி (Kafi)</string>
+    <string name="welcome_message">காஃபிக்கு வரவேற்கிறோம்!</string>
+    <string name="start_learning">கற்கத் தொடங்குங்கள்</string>
+    <string name="choose_language">உங்கள் தாய்மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="select_level">நிலையை தேர்வு செய்யவும்</string>
+    
+    <!-- Levels -->
+    <string name="level_1_title">அடிப்படை ஆங்கிலம்</string>
+    <string name="level_1_desc">வாழ்த்துக்கள் மற்றும் அடிப்படை அறிமுகங்களைக் கற்றுக்கொள்ளுங்கள்.</string>
+</resources>
